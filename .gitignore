@@ -1,0 +1,16 @@
+# Compiled output
+target/
+*.class
+*.jar
+
+# Environment / secrets
+.env
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+*.DS_Store
+
+# Maven
+.mvn/

@@ -1,0 +1,97 @@
+/* ================================================================
+   style.css — Local Restaurant Selector
+   ================================================================ */
+
+/* ----------------------------------------------------------------
+   CSS Custom Properties (design tokens)
+---------------------------------------------------------------- */
+:root {
+    --color-primary:    #e63946;   /* spin button / accents        */
+    --color-secondary:  #457b9d;   /* header / labels              */
+    --color-bg:         #f1faee;   /* page background              */
+    --color-surface:    #ffffff;   /* cards / panels               */
+    --color-text:       #1d3557;   /* body text                    */
+    --color-muted:      #a8dadc;   /* muted / disabled elements    */
+
+    --radius-card:  12px;
+    --shadow-card:  0 4px 20px rgba(0, 0, 0, 0.12);
+
+    --font-main:    'Segoe UI', system-ui, sans-serif;
+}
+
+/* ----------------------------------------------------------------
+   Reset / Base
+---------------------------------------------------------------- */
+
+/* TODO: box-sizing reset, margin/padding reset, font-family */
+
+/* ----------------------------------------------------------------
+   Header
+---------------------------------------------------------------- */
+
+#app-header {
+    /* TODO: background color, centered text, padding */
+}
+
+/* ----------------------------------------------------------------
+   Controls Panel
+---------------------------------------------------------------- */
+
+#controls-panel {
+    /* TODO: flex column layout, centered, gap between elements */
+}
+
+#radius-input {
+    /* TODO: custom range slider styling */
+}
+
+#search-btn {
+    /* TODO: primary button styles */
+}
+
+/* ----------------------------------------------------------------
+   Wheel Section
+---------------------------------------------------------------- */
+
+#wheel-section {
+    /* TODO: center canvas and spin button vertically */
+}
+
+#wheel-canvas {
+    /* TODO: drop shadow, round border */
+}
+
+#spin-btn {
+    /* TODO: large, bold, primary color button */
+}
+
+#spin-btn:disabled {
+    /* TODO: muted / greyed-out style */
+}
+
+/* ----------------------------------------------------------------
+   Result Card
+---------------------------------------------------------------- */
+
+#result-section {
+    /* TODO: fade-in animation when revealed */
+}
+
+#result-card {
+    /* TODO: card surface, padding, border-radius, shadow */
+}
+
+/* ----------------------------------------------------------------
+   Animations
+---------------------------------------------------------------- */
+
+/* TODO: @keyframes for result card fade-in */
+/* TODO: @keyframes for wheel pointer bounce */
+
+/* ----------------------------------------------------------------
+   Responsive Breakpoints
+---------------------------------------------------------------- */
+
+@media (max-width: 768px) {
+    /* TODO: stack layout vertically on mobile, shrink canvas */
+}
