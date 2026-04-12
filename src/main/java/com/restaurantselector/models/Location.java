@@ -9,30 +9,27 @@ public class Location {
     private double longitude;
 
     public Location(double latitude, double longitude) {
-        // TODO: initialize fields
+        this.latitude = latitude;
+        this.longitude = longitude;
     }
 
     public double getLatitude() {
-        // TODO
-        return 0;
+        return latitude;
     }
 
     public double getLongitude() {
-        // TODO
-        return 0;
+        return longitude;
     }
 
     /**
      * Returns a "lat,lng" string formatted for Google API query parameters.
      */
     public String toGoogleFormat() {
-        // TODO
-        return "";
+        return latitude + "," + longitude;
     }
 
     @Override
     public String toString() {
-        // TODO
-        return "";
+        return "Location{lat=" + latitude + ", lng=" + longitude + "}";
     }
 }

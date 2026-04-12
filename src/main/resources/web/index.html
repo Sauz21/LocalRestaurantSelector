@@ -21,15 +21,12 @@
     <section id="controls-panel">
 
         <!-- Location status display -->
-        <div id="location-status">
-            <!-- TODO: show "Locating…" while Geolocation API runs,
-                 then show coordinates once resolved -->
-        </div>
+        <div id="location-status" class="status-pending">Locating...</div>
 
-        <!-- Radius picker -->
+        <!-- Radius picker (in miles) -->
         <label for="radius-input">Search Radius</label>
-        <input type="range" id="radius-input" min="500" max="50000" step="500" value="5000" />
-        <span id="radius-display">5000 m</span>
+        <input type="range" id="radius-input" min="1" max="30" step="1" value="5" />
+        <span id="radius-display">5 miles</span>
 
         <!-- Search trigger -->
         <button id="search-btn">Find Restaurants</button>
@@ -58,7 +55,7 @@
     </section>
 
     <!-- ============================================================
-         Scripts  (order matters — app.js depends on wheel.js)
+         Scripts  (order matters - app.js depends on wheel.js)
     ============================================================ -->
     <script src="js/wheel.js"></script>
     <script src="js/app.js"></script>

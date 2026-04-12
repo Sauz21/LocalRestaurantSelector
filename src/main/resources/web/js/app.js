@@ -2,100 +2,166 @@
  * app.js
  * Top-level application logic. Wires together the browser Geolocation API,
  * the Java backend (/api/restaurants), and the Wheel UI.
- *
- * Class overview
- * ──────────────
- *  App
- *    ├── constructor()           — caches DOM references, instantiates Wheel
- *    ├── init()                  — entry point called on DOMContentLoaded
- *    ├── _getLocation()          — uses navigator.geolocation → Promise<{lat, lng}>
- *    ├── _fetchRestaurants()     — calls /api/restaurants, returns parsed JSON
- *    ├── _onSearchClick()        — handles "Find Restaurants" button
- *    ├── _onSpinClick()          — handles "Spin!" button, calls wheel.spin()
- *    └── _showResult(restaurant) — populates and reveals #result-card
  */
 
 class App {
 
     constructor() {
-        // TODO: cache DOM element references
-        //   this.wheel          = new Wheel('wheel-canvas')
-        //   this.searchBtn      = document.getElementById('search-btn')
-        //   this.spinBtn        = document.getElementById('spin-btn')
-        //   this.radiusInput    = document.getElementById('radius-input')
-        //   this.radiusDisplay  = document.getElementById('radius-display')
-        //   this.locationStatus = document.getElementById('location-status')
-        //   this.resultSection  = document.getElementById('result-section')
-        //   ... (result card fields)
-        //
-        //   this.userLocation   = null   // { lat, lng } set after geolocation
-        //   this.restaurants    = []     // populated after search
+        this.wheel          = new Wheel('wheel-canvas');
+        this.searchBtn      = document.getElementById('search-btn');
+        this.spinBtn        = document.getElementById('spin-btn');
+        this.radiusInput    = document.getElementById('radius-input');
+        this.radiusDisplay  = document.getElementById('radius-display');
+        this.locationStatus = document.getElementById('location-status');
+        this.resultSection  = document.getElementById('result-section');
+        this.resultName     = document.getElementById('result-name');
+        this.resultAddress  = document.getElementById('result-address');
+        this.resultRating   = document.getElementById('result-rating');
+        this.resultPrice    = document.getElementById('result-price');
+        this.resultOpen     = document.getElementById('result-open-status');
+
+        this.userLocation   = null;   // { lat, lng } set after geolocation
+        this.restaurants    = [];     // populated after search
     }
 
     /**
      * Wires up all event listeners and triggers initial geolocation.
-     * Called once the DOM is fully loaded.
      */
     init() {
-        // TODO:
-        //   1. Attach click handler: searchBtn → _onSearchClick
-        //   2. Attach click handler: spinBtn   → _onSpinClick
-        //   3. Attach input handler: radiusInput → update radiusDisplay text
-        //   4. Call _getLocation() to start locating the user on page load
+        this.searchBtn.addEventListener('click', () => this._onSearchClick());
+        this.spinBtn.addEventListener('click', () => this._onSpinClick());
+        this.radiusInput.addEventListener('input', () => this._updateRadiusDisplay());
+
+        // Show initial radius value
+        this._updateRadiusDisplay();
+
+        // Start locating the user on page load
+        this._getLocation();
+    }
+
+    /**
+     * Updates the radius display label (convert meters to miles).
+     */
+    _updateRadiusDisplay() {
+        const miles = parseFloat(this.radiusInput.value);
+        this.radiusDisplay.textContent = miles + (miles === 1 ? ' mile' : ' miles');
     }
 
     /**
      * Requests the user's coordinates from the browser Geolocation API.
-     * Updates #location-status with feedback.
-     * @returns {Promise<{lat: number, lng: number}>}
      */
     _getLocation() {
-        // TODO: wrap navigator.geolocation.getCurrentPosition in a Promise
-        //   Resolve with { lat, lng }, reject with a user-friendly error message
+        this.locationStatus.textContent = 'Locating...';
+        this.locationStatus.className = 'status-pending';
+
+        if (!navigator.geolocation) {
+            this.locationStatus.textContent = 'Geolocation is not supported by your browser';
+            this.locationStatus.className = 'status-error';
+            return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                this.userLocation = {
+                    lat: position.coords.latitude,
+                    lng: position.coords.longitude
+                };
+                this.locationStatus.textContent =
+                    'Location found! (' + this.userLocation.lat.toFixed(4) + ', ' + this.userLocation.lng.toFixed(4) + ')';
+                this.locationStatus.className = 'status-success';
+            },
+            (error) => {
+                this.locationStatus.textContent = 'Could not get location: ' + error.message;
+                this.locationStatus.className = 'status-error';
+            },
+            { enableHighAccuracy: true, timeout: 10000 }
+        );
     }
 
     /**
      * Calls the Java backend to retrieve nearby restaurants.
-     * @param {number} lat
-     * @param {number} lng
-     * @param {number} radiusMeters
-     * @returns {Promise<Array<Object>>}
      */
     async _fetchRestaurants(lat, lng, radiusMeters) {
-        // TODO: fetch(`/api/restaurants?lat=${lat}&lng=${lng}&radius=${radiusMeters}`)
-        //   Parse JSON, return the array of restaurant objects
+        const response = await fetch(
+            '/api/restaurants?lat=' + lat + '&lng=' + lng + '&radius=' + radiusMeters
+        );
+        if (!response.ok) {
+            const err = await response.json();
+            throw new Error(err.error || 'Failed to fetch restaurants');
+        }
+        return response.json();
     }
 
     /**
-     * Handles "Find Restaurants" button click:
-     * fetches the restaurant list and loads it into the Wheel.
+     * Handles "Find Restaurants" button click.
      */
     async _onSearchClick() {
-        // TODO:
-        //   1. Ensure userLocation is set (call _getLocation if not)
-        //   2. Read current radius from radiusInput
-        //   3. Call _fetchRestaurants(...)
-        //   4. Pass result to wheel.setRestaurants(...)
-        //   5. Enable spinBtn
+        // Ensure location is available
+        if (!this.userLocation) {
+            this.locationStatus.textContent = 'Still waiting for location... Please allow location access.';
+            this.locationStatus.className = 'status-error';
+            this._getLocation();
+            return;
+        }
+
+        // Disable button while searching
+        this.searchBtn.disabled = true;
+        this.searchBtn.textContent = 'Searching...';
+        this.resultSection.hidden = true;
+
+        try {
+            // Convert miles to meters (1 mile = 1609.34 meters)
+            const miles = parseFloat(this.radiusInput.value);
+            const radiusMeters = Math.round(miles * 1609.34);
+
+            this.restaurants = await this._fetchRestaurants(
+                this.userLocation.lat,
+                this.userLocation.lng,
+                radiusMeters
+            );
+
+            if (this.restaurants.length === 0) {
+                alert('No restaurants found in this area. Try increasing the radius!');
+                this.spinBtn.disabled = true;
+            } else {
+                this.wheel.setRestaurants(this.restaurants);
+                this.spinBtn.disabled = false;
+            }
+        } catch (err) {
+            alert('Error: ' + err.message);
+        } finally {
+            this.searchBtn.disabled = false;
+            this.searchBtn.textContent = 'Find Restaurants';
+        }
     }
 
     /**
-     * Handles "Spin!" button click: disables controls during spin,
-     * then shows the winning restaurant.
+     * Handles "Spin!" button click.
      */
     _onSpinClick() {
-        // TODO:
-        //   1. Disable spinBtn and searchBtn while spinning
-        //   2. Call wheel.spin(winner => { _showResult(winner); re-enable buttons })
+        this.spinBtn.disabled = true;
+        this.searchBtn.disabled = true;
+        this.resultSection.hidden = true;
+
+        this.wheel.spin((winner) => {
+            this._showResult(winner);
+            this.spinBtn.disabled = false;
+            this.searchBtn.disabled = false;
+        });
     }
 
     /**
-     * Populates and reveals the #result-card with the winning restaurant's details.
-     * @param {Object} restaurant - The winning restaurant object
+     * Populates and reveals the result card with the winning restaurant.
      */
     _showResult(restaurant) {
-        // TODO: fill in result-name, result-address, result-rating,
-        //   result-price, result-open-status; remove 'hidden' from result-section
+        this.resultName.textContent = restaurant.name;
+        this.resultAddress.textContent = restaurant.address;
+        this.resultRating.textContent = 'Rating: ' + (restaurant.rating > 0 ? restaurant.rating + ' / 5' : 'N/A');
+        this.resultPrice.textContent = 'Price: ' + (restaurant.priceLabel || 'N/A');
+        this.resultOpen.textContent = restaurant.isOpen ? 'Currently Open' : 'Currently Closed';
+        this.resultOpen.className = restaurant.isOpen ? 'open' : 'closed';
+
+        this.resultSection.hidden = false;
     }
 }
 

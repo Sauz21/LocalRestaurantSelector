@@ -14,3 +14,4 @@ target/
 
 # Maven
 .mvn/
+dependency-reduced-pom.xml

@@ -6,9 +6,6 @@ import com.sun.net.httpserver.HttpHandler;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 
 /**
  * Serves static files (HTML, CSS, JS) from the resources/web directory.
@@ -16,10 +13,10 @@ import java.nio.file.Paths;
  */
 public class StaticFileController implements HttpHandler {
 
-    private final Path webRoot;
+    private final String webRoot;
 
     public StaticFileController(String webRootPath) {
-        // TODO: initialize webRoot
+        this.webRoot = webRootPath;
     }
 
     /**
@@ -28,18 +25,48 @@ public class StaticFileController implements HttpHandler {
      */
     @Override
     public void handle(HttpExchange exchange) throws IOException {
-        // TODO:
-        //   1. Resolve requested path relative to webRoot
-        //   2. Detect MIME type (text/html, text/css, application/javascript)
-        //   3. Read and stream the file bytes back to the client
-        //   4. Return 404 if the file does not exist
+        String path = exchange.getRequestURI().getPath();
+
+        // Default to index.html for root
+        if ("/".equals(path)) {
+            path = "/index.html";
+        }
+
+        // Load from classpath resources
+        String resourcePath = webRoot + path;
+        InputStream is = getClass().getResourceAsStream(resourcePath);
+
+        if (is == null) {
+            String notFound = "404 - File not found";
+            exchange.sendResponseHeaders(404, notFound.length());
+            try (OutputStream os = exchange.getResponseBody()) {
+                os.write(notFound.getBytes());
+            }
+            return;
+        }
+
+        byte[] fileBytes = is.readAllBytes();
+        is.close();
+
+        String mimeType = detectMimeType(path);
+        exchange.getResponseHeaders().set("Content-Type", mimeType);
+        exchange.sendResponseHeaders(200, fileBytes.length);
+        try (OutputStream os = exchange.getResponseBody()) {
+            os.write(fileBytes);
+        }
     }
 
     /**
      * Returns the appropriate MIME type string for a given file extension.
      */
     private String detectMimeType(String filename) {
-        // TODO
+        if (filename.endsWith(".html")) return "text/html";
+        if (filename.endsWith(".css"))  return "text/css";
+        if (filename.endsWith(".js"))   return "application/javascript";
+        if (filename.endsWith(".json")) return "application/json";
+        if (filename.endsWith(".png"))  return "image/png";
+        if (filename.endsWith(".jpg") || filename.endsWith(".jpeg")) return "image/jpeg";
+        if (filename.endsWith(".svg"))  return "image/svg+xml";
         return "text/plain";
     }
 }

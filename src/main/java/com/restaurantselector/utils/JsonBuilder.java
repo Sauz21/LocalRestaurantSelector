@@ -6,12 +6,12 @@ import java.util.List;
 
 /**
  * Utility class for building JSON strings without an external library.
- * All methods are static — this class is never instantiated.
+ * All methods are static -- this class is never instantiated.
  */
 public class JsonBuilder {
 
     private JsonBuilder() {
-        // utility class — no instances
+        // utility class -- no instances
     }
 
     /**
@@ -21,8 +21,13 @@ public class JsonBuilder {
      * @return a JSON array string, e.g. [{"name":"..."}, ...]
      */
     public static String restaurantListToJson(List<Restaurant> restaurants) {
-        // TODO
-        return "[]";
+        StringBuilder sb = new StringBuilder("[");
+        for (int i = 0; i < restaurants.size(); i++) {
+            if (i > 0) sb.append(",");
+            sb.append(restaurants.get(i).toJson());
+        }
+        sb.append("]");
+        return sb.toString();
     }
 
     /**
@@ -32,15 +37,18 @@ public class JsonBuilder {
      * @return e.g. {"error": "Invalid coordinates"}
      */
     public static String errorJson(String message) {
-        // TODO
-        return "{\"error\": \"\"}";
+        return "{\"error\":\"" + escapeJson(message) + "\"}";
     }
 
     /**
      * Escapes special characters in a string so it is safe to embed in JSON.
      */
     public static String escapeJson(String raw) {
-        // TODO: escape \, ", newlines, tabs
-        return raw;
+        if (raw == null) return "";
+        return raw.replace("\\", "\\\\")
+                   .replace("\"", "\\\"")
+                   .replace("\n", "\\n")
+                   .replace("\r", "\\r")
+                   .replace("\t", "\\t");
     }
 }

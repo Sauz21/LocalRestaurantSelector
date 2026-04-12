@@ -1,17 +1,17 @@
 /* ================================================================
-   style.css — Local Restaurant Selector
+   style.css -- Local Restaurant Selector
    ================================================================ */
 
 /* ----------------------------------------------------------------
    CSS Custom Properties (design tokens)
 ---------------------------------------------------------------- */
 :root {
-    --color-primary:    #e63946;   /* spin button / accents        */
-    --color-secondary:  #457b9d;   /* header / labels              */
-    --color-bg:         #f1faee;   /* page background              */
-    --color-surface:    #ffffff;   /* cards / panels               */
-    --color-text:       #1d3557;   /* body text                    */
-    --color-muted:      #a8dadc;   /* muted / disabled elements    */
+    --color-primary:    #e63946;
+    --color-secondary:  #457b9d;
+    --color-bg:         #f1faee;
+    --color-surface:    #ffffff;
+    --color-text:       #1d3557;
+    --color-muted:      #a8dadc;
 
     --radius-card:  12px;
     --shadow-card:  0 4px 20px rgba(0, 0, 0, 0.12);
@@ -22,76 +22,283 @@
 /* ----------------------------------------------------------------
    Reset / Base
 ---------------------------------------------------------------- */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
 
-/* TODO: box-sizing reset, margin/padding reset, font-family */
+body {
+    font-family: var(--font-main);
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
 
 /* ----------------------------------------------------------------
    Header
 ---------------------------------------------------------------- */
-
 #app-header {
-    /* TODO: background color, centered text, padding */
+    background-color: var(--color-secondary);
+    color: #fff;
+    text-align: center;
+    padding: 24px 16px;
+    width: 100%;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+#app-header h1 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
 }
 
 /* ----------------------------------------------------------------
    Controls Panel
 ---------------------------------------------------------------- */
-
 #controls-panel {
-    /* TODO: flex column layout, centered, gap between elements */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 28px 24px;
+    margin: 24px 16px;
+    background: var(--color-surface);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    width: 100%;
+    max-width: 480px;
+}
+
+#location-status {
+    font-size: 0.9rem;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-weight: 500;
+}
+
+.status-pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-success {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.status-error {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+label {
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--color-secondary);
 }
 
 #radius-input {
-    /* TODO: custom range slider styling */
+    width: 100%;
+    max-width: 360px;
+    height: 8px;
+    -webkit-appearance: none;
+    appearance: none;
+    background: var(--color-muted);
+    border-radius: 4px;
+    outline: none;
+    cursor: pointer;
+}
+
+#radius-input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--color-primary);
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+#radius-input::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border: none;
+    border-radius: 50%;
+    background: var(--color-primary);
+    cursor: pointer;
+}
+
+#radius-display {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--color-text);
 }
 
 #search-btn {
-    /* TODO: primary button styles */
+    background-color: var(--color-secondary);
+    color: #fff;
+    border: none;
+    padding: 12px 36px;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.1s;
+}
+
+#search-btn:hover {
+    background-color: #3a6a88;
+    transform: translateY(-1px);
+}
+
+#search-btn:disabled {
+    background-color: var(--color-muted);
+    cursor: not-allowed;
+    transform: none;
 }
 
 /* ----------------------------------------------------------------
    Wheel Section
 ---------------------------------------------------------------- */
-
 #wheel-section {
-    /* TODO: center canvas and spin button vertically */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 16px;
 }
 
 #wheel-canvas {
-    /* TODO: drop shadow, round border */
+    border-radius: 50%;
+    box-shadow: 0 6px 30px rgba(0, 0, 0, 0.18);
 }
 
 #spin-btn {
-    /* TODO: large, bold, primary color button */
+    background-color: var(--color-primary);
+    color: #fff;
+    border: none;
+    padding: 16px 64px;
+    font-size: 1.4rem;
+    font-weight: 800;
+    border-radius: 50px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: background-color 0.2s, transform 0.15s, box-shadow 0.2s;
+    box-shadow: 0 4px 15px rgba(230, 57, 70, 0.4);
+}
+
+#spin-btn:hover:not(:disabled) {
+    background-color: #c1121f;
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 6px 20px rgba(230, 57, 70, 0.5);
+}
+
+#spin-btn:active:not(:disabled) {
+    transform: translateY(0) scale(0.98);
 }
 
 #spin-btn:disabled {
-    /* TODO: muted / greyed-out style */
+    background-color: #ccc;
+    color: #888;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
 }
 
 /* ----------------------------------------------------------------
    Result Card
 ---------------------------------------------------------------- */
-
 #result-section {
-    /* TODO: fade-in animation when revealed */
+    animation: fadeSlideIn 0.5s ease-out;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    padding: 0 16px 40px;
 }
 
 #result-card {
-    /* TODO: card surface, padding, border-radius, shadow */
+    background: var(--color-surface);
+    padding: 28px 36px;
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    text-align: center;
+    max-width: 480px;
+    width: 100%;
+    border-left: 5px solid var(--color-primary);
+}
+
+#result-card h2 {
+    font-size: 1.5rem;
+    margin-bottom: 12px;
+    color: var(--color-text);
+}
+
+#result-card p {
+    font-size: 1rem;
+    margin-bottom: 6px;
+    color: #555;
+}
+
+#result-card .open {
+    color: #065f46;
+    font-weight: 700;
+}
+
+#result-card .closed {
+    color: #991b1b;
+    font-weight: 700;
 }
 
 /* ----------------------------------------------------------------
    Animations
 ---------------------------------------------------------------- */
-
-/* TODO: @keyframes for result card fade-in */
-/* TODO: @keyframes for wheel pointer bounce */
+@keyframes fadeSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
 
 /* ----------------------------------------------------------------
    Responsive Breakpoints
 ---------------------------------------------------------------- */
-
 @media (max-width: 768px) {
-    /* TODO: stack layout vertically on mobile, shrink canvas */
+    #app-header h1 {
+        font-size: 1.4rem;
+    }
+
+    #wheel-canvas {
+        width: 340px;
+        height: 340px;
+    }
+
+    #spin-btn {
+        padding: 14px 48px;
+        font-size: 1.2rem;
+    }
+
+    #controls-panel {
+        margin: 16px 12px;
+        padding: 20px 16px;
+    }
+
+    #result-card {
+        padding: 20px 24px;
+    }
+}
+
+@media (max-width: 400px) {
+    #wheel-canvas {
+        width: 280px;
+        height: 280px;
+    }
 }
