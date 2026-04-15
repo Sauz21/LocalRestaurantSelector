@@ -3,7 +3,6 @@ package com.restaurantselector.services;
 import com.restaurantselector.models.Location;
 import com.restaurantselector.models.Restaurant;
 import com.restaurantselector.utils.RestaurantBuilder;
-import com.restaurantselector.utils.RestaurantDirector;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
