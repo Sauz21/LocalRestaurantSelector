@@ -31,6 +31,9 @@ LocalRestaurantSelector/
 │   │   └── StaticFileController.java   # Serves HTML/CSS/JS files
 │   └── utils/
 │       └── JsonBuilder.java        # Utility for building JSON strings
+|       └── RBuilder.java           # Restaurant builder interface
+|       └── RestaurantBuilder.java  # Concrete Restaurant builder
+|       └── RestaurantDirector.java # Director class, creates predefined restaurants
 └── src/main/resources/web/         # Frontend files served to the browser
     ├── index.html
     ├── css/style.css
