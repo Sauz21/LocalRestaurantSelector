@@ -2,7 +2,7 @@ package com.restaurantselector.services;
 
 import com.restaurantselector.models.Location;
 import com.restaurantselector.models.Restaurant;
-
+import com.restaurantselector.utils.RestaurantBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -150,8 +150,17 @@ public class PlacesService {
                 }
             }
 
-            restaurants.add(new Restaurant(placeId, name, address, rating,
-                    priceLevel, isOpen, photoReference, types));
+            RestaurantBuilder builder = new RestaurantBuilder();
+            builder.placeId(placeId)
+                   .name(name)
+                   .address(address)
+                   .rating(rating)
+                   .priceLevel(priceLevel)
+                   .isOpen(isOpen)
+                   .photoReference(photoReference)
+                   .types(types);
+
+            restaurants.add(builder.build());
         }
 
         return restaurants;
